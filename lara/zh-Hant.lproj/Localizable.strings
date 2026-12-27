@@ -734,3 +734,37 @@
 "Writable" = "可寫";
 "write" = "唯寫";
 "Your apps should now function properly." = "你的應用現在應可正常工作。";
+
+// Cyanide/Fluidity port navigation
+"Cyanide Ports" = "Cyanide 移植";
+"Home / SpringBoard / Lock Screen" = "主畫面 / SpringBoard / 鎖定畫面";
+"Status / Theming / System" = "狀態列 / 主題 / 系統";
+"Tools & JS Tweaks" = "工具與 JS 調整";
+"Fluidity" = "Fluidity";
+"Cyanide Home Tweaks" = "Cyanide 主畫面調整";
+"Cyanide Status" = "Cyanide 狀態與系統";
+"Cyanide Tools" = "Cyanide 工具";
+"Refresh profile" = "重新整理設定檔";
+"Profile" = "設定檔";
+
+// v1.0.31 P3 fixes
+"NOT WORKING" = "無法運作";
+"Live SpringBoard per-frame animation is not applied by this port; the catalog, Lua preview, prefs and hook probe remain available." = "此移植未套用 SpringBoard 即時逐幀動畫；目錄、Lua 預覽、偏好設定與 hook 探測仍可使用。";
+"Emoji/system-critical fonts are protected and cannot be overwritten." = "Emoji/系統關鍵字體受保護，無法覆寫。";
+"Emoji/system-critical font overwrite is disabled for stability (keyboard/emoji crashes)." = "為確保穩定性，已停用 Emoji/系統關鍵字體覆寫（可能導致鍵盤/Emoji 當機）。";
+"Only .ttf, .otf or .ttc font files are supported." = "僅支援 .ttf、.otf 或 .ttc 字型檔案。";
+"The font file is empty or unreadable." = "字型檔案為空或無法讀取。";
+"The file is not a valid TrueType/OpenType font." = "此檔案不是有效的 TrueType/OpenType 字型。";
+"CoreText could not read a font face from this file." = "CoreText 無法從此檔案讀取字型面。";
+"Could not read the selected font file." = "無法讀取所選字型檔案。";
+"Could not read the current system font." = "無法讀取目前系統字型。";
+"Could not back up the original font." = "無法備份原始字型。";
+"Font verification failed; original restored." = "字型驗證失敗；已還原原始字型。";
+"Font applied. Respring to see the change." = "字型已套用。重新載入 SpringBoard 後生效。";
+"No original backup for this target." = "此目標沒有原始備份。";
+"This exploit supports iOS 27.0–27.2.1 with a signed profile. Refresh the profile cache or use a supported build." = "此漏洞利用需要已簽章設定，支援 iOS 27.0–27.2.1。請重新整理設定快取或使用受支援的版本。";
+"Unsupported device or iOS build (%@ / %@): no signed profile available." = "不支援的裝置或 iOS 版本（%@ / %@）：沒有可用的已簽章設定。";
+"Restore Original Font" = "還原原始字型";
+"Emoji font overwrite refused for safety" = "為安全起見已拒絕覆寫 Emoji 字型";
+"Fetch Signed Profile" = "取得簽署設定檔";
+"Fetching Signed Profile..." = "正在取得簽署設定檔...";

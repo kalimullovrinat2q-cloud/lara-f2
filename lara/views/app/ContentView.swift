@@ -17,6 +17,7 @@ struct ContentView: View {
     
     @State private var showSettings: Bool = false
     @State private var dlingkcache: Bool = false
+    @State private var fetchingProfile: Bool = false
     
     init() {
         globallogger.capture()
@@ -49,6 +50,25 @@ struct ContentView: View {
             }
             .sheet(isPresented: $showSettings) {
                 SettingsView()
+            }
+        }
+        .onAppear {
+            if !mgr.profileReady && !fetchingProfile {
+                fetchSignedProfile()
+            }
+        }
+    }
+
+    private func fetchSignedProfile() {
+        guard !fetchingProfile else { return }
+        fetchingProfile = true
+        RemoteProfileUpdater.shared.refreshProfile { ok, status in
+            DispatchQueue.main.async {
+                offsets_init()
+                mgr.profileReady = lara_profile_ready()
+                fetchingProfile = false
+                print("[profileui] fetch result=\(ok ? 1 : 0) status=\(status) ready=\(mgr.profileReady ? 1 : 0)")
+                fflush(stdout)
             }
         }
     }
@@ -85,16 +105,38 @@ struct ContentView: View {
             }) {
                 Button((mgr.dsattempted && mgr.dsfailed) ? "Retry Exploit" : "Run Exploit", action: {
                     offsets_init()
+                    mgr.profileReady = lara_profile_ready()
                     mgr.run()
                 })
-                .disabled(mgr.dsready || mgr.dsrunning || isdebugged())
+                .disabled(mgr.dsready || mgr.dsrunning || isdebugged() || !mgr.profileReady)
             }
             if mgr.dsrunning {
                 Button("Cancel Exploit", role: .destructive) {
                     mgr.cancelRun()
                 }
             }
-            if !mgr.dsstatus.isEmpty && !mgr.dsready && !mgr.dsrunning {
+            if !mgr.profileReady && !mgr.dsrunning && !mgr.dsready {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(L("Unsupported device or iOS build: no signed profile available"))
+                        .font(.footnote)
+                        .foregroundColor(.red)
+                    Text(String(format: "%@ / %@", String(cString: lara_profile_current_machine()), String(cString: lara_profile_current_build())))
+                        .font(.caption2)
+                        .foregroundColor(.secondary)
+                        .monospaced()
+                    Text(L("This exploit supports iOS 27.0–27.2.1 with a signed profile. Refresh the profile cache or use a supported build."))
+                        .font(.caption2)
+                        .foregroundColor(.secondary)
+                    Button(action: { fetchSignedProfile() }) {
+                        if fetchingProfile {
+                            HStack { Text(L("Fetching Signed Profile...")); ProgressView() }
+                        } else {
+                            Text(L("Fetch Signed Profile"))
+                        }
+                    }
+                    .disabled(fetchingProfile)
+                }
+            } else if !mgr.dsstatus.isEmpty && !mgr.dsready && !mgr.dsrunning {
                 Text(mgr.dsstatus)
                     .font(.footnote)
                     .foregroundColor(mgr.dsfailed ? .red : .secondary)

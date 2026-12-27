@@ -32,6 +32,108 @@ enum styletarget: String, CaseIterable {
     }
 }
 
+enum FontOverwriteSafety {
+    private static let blockedFragments = [
+        "/coreaddition/",
+        "applecoloremoji",
+        "/keyboard",
+        "/keyboards/",
+        "lastresort",
+        "symbol"
+    ]
+
+    static func isBlockedTarget(_ path: String) -> Bool {
+        let lower = path.lowercased()
+        return blockedFragments.contains { lower.contains($0) }
+    }
+
+    static func validateSourceFont(_ url: URL) -> String? {
+        let ext = url.pathExtension.lowercased()
+        guard ["ttf", "otf", "ttc"].contains(ext) else {
+            return L("Only .ttf, .otf or .ttc font files are supported.")
+        }
+        guard let data = try? Data(contentsOf: url), data.count >= 12 else {
+            return L("The font file is empty or unreadable.")
+        }
+        let magic = [UInt8](data.prefix(4))
+        let ascii = String(bytes: magic, encoding: .ascii) ?? ""
+        let validMagic = magic == [0, 1, 0, 0] || ascii == "true" || ascii == "OTTO" || ascii == "ttcf"
+        guard validMagic else {
+            return L("The file is not a valid TrueType/OpenType font.")
+        }
+        let descriptors = CTFontManagerCreateFontDescriptorsFromURL(url as CFURL) as? [CTFontDescriptor]
+        guard let descriptors, !descriptors.isEmpty else {
+            return L("CoreText could not read a font face from this file.")
+        }
+        return nil
+    }
+
+    static func readFile(_ mgr: laramgr, _ path: String) -> Data? {
+        if let data = try? Data(contentsOf: URL(fileURLWithPath: path)), !data.isEmpty {
+            return data
+        }
+        if mgr.vfsready, let data = mgr.vfsread(path: path, maxSize: 32 * 1024 * 1024), !data.isEmpty {
+            return data
+        }
+        return nil
+    }
+
+    static func backupURL(for target: String) -> URL {
+        let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+        return docs.appendingPathComponent("Fonts", isDirectory: true)
+            .appendingPathComponent("Originals", isDirectory: true)
+            .appendingPathComponent((target as NSString).lastPathComponent)
+    }
+
+    static func backupAndOverwrite(mgr: laramgr, target: String, sourceURL: URL) -> (ok: Bool, message: String) {
+        if isBlockedTarget(target) {
+            return (false, L("Emoji/system-critical fonts are protected and cannot be overwritten."))
+        }
+        if let why = validateSourceFont(sourceURL) {
+            return (false, why)
+        }
+        guard let sourceData = try? Data(contentsOf: sourceURL) else {
+            return (false, L("Could not read the selected font file."))
+        }
+        guard let original = readFile(mgr, target), !original.isEmpty else {
+            return (false, L("Could not read the current system font."))
+        }
+        guard sourceData.count <= original.count else {
+            return (false, LF("Font is too large (%d > %d bytes).", sourceData.count, original.count))
+        }
+        let backup = backupURL(for: target)
+        do {
+            try FileManager.default.createDirectory(at: backup.deletingLastPathComponent(), withIntermediateDirectories: true)
+            if !FileManager.default.fileExists(atPath: backup.path) {
+                try original.write(to: backup, options: .atomic)
+            }
+        } catch {
+            return (false, L("Could not back up the original font."))
+        }
+        let res = mgr.lara_overwritefile(target: target, data: sourceData)
+        guard res.ok else { return (false, res.message) }
+        if let check = readFile(mgr, target), check != sourceData {
+            _ = mgr.lara_overwritefile(target: target, data: original)
+            return (false, L("Font verification failed; original restored."))
+        }
+        lara_flush_font_caches()
+        return (true, L("Font applied. Respring to see the change."))
+    }
+
+    static func restore(mgr: laramgr, target: String) -> (ok: Bool, message: String) {
+        let backup = backupURL(for: target)
+        guard let data = try? Data(contentsOf: backup), !data.isEmpty else {
+            return (false, L("No original backup for this target."))
+        }
+        let res = mgr.lara_overwritefile(target: target, data: data)
+        if res.ok {
+            lara_flush_font_caches()
+            return (true, L("Original font restored. Respring to apply."))
+        }
+        return (false, res.message)
+    }
+}
+
 struct FontPicker: View {
     @ObservedObject var mgr: laramgr
     @State private var showimporter = false
@@ -84,6 +186,8 @@ struct FontPicker: View {
                             }
                         } header: {
                             Text("Emojis — \(repodata.name)")
+                        } footer: {
+                            Text(L("Emoji/system-critical font overwrite is disabled for stability (keyboard/emoji crashes)."))
                         }
                     }
                 }
@@ -96,6 +200,12 @@ struct FontPicker: View {
                     }
                     .pickerStyle(.segmented)
                     .padding(.vertical, 5)
+                    Button(role: .destructive) {
+                        let result = FontOverwriteSafety.restore(mgr: mgr, target: selectedTarget.path)
+                        mgr.logmsg("[Fonts] restore target=\(selectedTarget.rawValue) ok=\(result.ok) \(result.message)")
+                    } label: {
+                        Label(L("Restore Original Font"), systemImage: "arrow.counterclockwise")
+                    }
 
                     if !customfonts.isEmpty {
                         ForEach(customfonts) { font in
@@ -106,8 +216,9 @@ struct FontPicker: View {
                                     save(customfonts)
                                     return
                                 }
-                                let success = mgr.vfsoverwritefromlocalpath(target: selectedTarget.path, source: font.path)
-                                success ? mgr.logmsg("font changed to \(font.name)") : mgr.logmsg("failed to change font")
+                                let url = URL(fileURLWithPath: font.path)
+                                let result = FontOverwriteSafety.backupAndOverwrite(mgr: mgr, target: selectedTarget.path, sourceURL: url)
+                                result.ok ? mgr.logmsg("font changed to \(font.name)") : mgr.logmsg("font overwrite refused: \(result.message)")
                             } label: {
                                 Text(font.name)
                                     .font(viewfontfile(path: font.path, size: 17))
@@ -162,6 +273,10 @@ struct FontPicker: View {
     }
     
     func importfont(_ url: URL) {
+        if let why = FontOverwriteSafety.validateSourceFont(url) {
+            mgr.logmsg("[Fonts] import refused: \(why)")
+            return
+        }
         let fm = FileManager.default
         let dir = fm.urls(for: .documentDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("Custom")
@@ -309,11 +424,8 @@ struct repofontrow: View {
 
         Button {
             if iddownloaded, let localurl {
-                let success = mgr.vfsoverwritefromlocalpath(
-                    target: laramgr.fontpath,
-                    source: localurl.path
-                )
-                success ? mgr.logmsg("font changed to \(font.name)") : mgr.logmsg("failed to change font")
+                let result = FontOverwriteSafety.backupAndOverwrite(mgr: mgr, target: laramgr.fontpath, sourceURL: localurl)
+                result.ok ? mgr.logmsg("font changed to \(font.name)") : mgr.logmsg("font overwrite refused: \(result.message)")
             } else {
                 Task {
                     await repostore.dlfont(font, repo: repo)
@@ -346,35 +458,24 @@ private struct repoemojirow: View {
         let isdownloaded = localurl.map { FileManager.default.fileExists(atPath: $0.path) } ?? false
 
         Button {
-            if isdownloaded, let localurl {
-				guard localurl.pathExtension.lowercased() == "ttc" else {
-            		mgr.logmsg("emoji font must be .ttc, got .\(localurl.pathExtension)")
-            		return
-        		}
-                let success = mgr.vfsoverwritefromlocalpath(target: emojipath, source: localurl.path)
-                success ? mgr.logmsg("emoji changed to \(emoji.name)") : mgr.logmsg("failed to change emojis")
-            } else {
-                Task { await repostore.dlemoji(emoji, repo: repo) }
-            }
+            mgr.logmsg("[Fonts] emoji font overwrite refused for safety: \(emoji.name)")
         } label: {
             HStack {
                 Text(emoji.name)
-				if let remoteurl = URL(string: emoji.url),
-           			remoteurl.pathExtension.lowercased() != "ttc" {
-            		Text("not .ttc")
-                	.font(.caption2)
-                	.foregroundColor(.red)
-                	.padding(.horizontal, 5)
-                	.padding(.vertical, 2)
-                	.background(Color.red.opacity(0.1))
-                	.clipShape(Capsule())
-        		}
+                Text(L("Disabled"))
+                    .font(.caption2)
+                    .foregroundColor(.orange)
+                    .padding(.horizontal, 5)
+                    .padding(.vertical, 2)
+                    .background(Color.orange.opacity(0.1))
+                    .clipShape(Capsule())
                 Spacer()
                 if repostore.downloading.contains(emoji.url) {
                     ProgressView()
                 }
             }
         }
+        .disabled(true)
     }
 }
 

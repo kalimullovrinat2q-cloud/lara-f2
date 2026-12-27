@@ -22,6 +22,11 @@
 #import "persistence.h"
 #import "ota.h"
 #import "screentime.h"
+#import "classes/cyanide_home/CHome.h"
+void cy_clear_external_proc(void);
+void cy_quiesce_external_proc(void);
+void cy_resume_external_proc(void);
+void cy_stop_all_status_overlays(void);
 
 #import <zlib.h>
 

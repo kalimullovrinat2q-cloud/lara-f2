@@ -34,13 +34,25 @@ struct dirtyZeroView: View {
     private var ListedTweaksSection: some View {
         ForEach($tweakArray) { $section in
             if (section.name == "Risky Tweaks" && enableRiskyTweaks) || section.name != "Risky Tweaks" {
-                Section(header: HeaderDropdown(text: section.name, icon: section.icon, isExpanded: $section.isExpanded, useItemCount: true, itemCount: section.tweaks.count)) {
-                    if section.isExpanded {
-                        ForEach($section.tweaks) { $tweak in
-                            if (doubleSystemVersion() >= tweak.minSupportedVersion && doubleSystemVersion() <= tweak.maxSupportedVersion) || weonadebugbuild_pjbweouttahereexclamationmark {
-                                PlainToggle(text: tweak.name, icon: tweak.icon, isOn: $tweak.isOn)
-                            }
+                // Section-header Buttons stopped receiving taps on iOS 26/27
+                // (issues #37/#42). Use a native DisclosureGroup row so the
+                // submenu expands reliably on every supported iOS version.
+                DisclosureGroup(isExpanded: $section.isExpanded) {
+                    ForEach($section.tweaks) { $tweak in
+                        if (doubleSystemVersion() >= tweak.minSupportedVersion && doubleSystemVersion() <= tweak.maxSupportedVersion) || weonadebugbuild_pjbweouttahereexclamationmark {
+                            PlainToggle(text: tweak.name, icon: tweak.icon, isOn: $tweak.isOn)
                         }
+                    }
+                } label: {
+                    HStack {
+                        HeaderLabel(text: section.name, icon: section.icon)
+                        Spacer()
+                        Text("\(section.tweaks.count)")
+                            .font(.caption)
+                            .foregroundColor(.secondary)
+                            .padding(.horizontal, 7)
+                            .padding(.vertical, 3)
+                            .background(Color(.secondarySystemBackground), in: .capsule)
                     }
                 }
             }

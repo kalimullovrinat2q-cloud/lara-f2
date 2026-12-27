@@ -734,3 +734,37 @@
 "Writable" = "Writable";
 "write" = "write";
 "Your apps should now function properly." = "Your apps should now function properly.";
+
+// Cyanide/Fluidity port navigation
+"Cyanide Ports" = "Cyanide Ports";
+"Home / SpringBoard / Lock Screen" = "Home / SpringBoard / Lock Screen";
+"Status / Theming / System" = "Status / Theming / System";
+"Tools & JS Tweaks" = "Tools & JS Tweaks";
+"Fluidity" = "Fluidity";
+"Cyanide Home Tweaks" = "Cyanide Home Tweaks";
+"Cyanide Status" = "Cyanide Status";
+"Cyanide Tools" = "Cyanide Tools";
+"Refresh profile" = "Refresh profile";
+"Profile" = "Profile";
+
+// v1.0.31 P3 fixes
+"NOT WORKING" = "NOT WORKING";
+"Live SpringBoard per-frame animation is not applied by this port; the catalog, Lua preview, prefs and hook probe remain available." = "Live SpringBoard per-frame animation is not applied by this port; the catalog, Lua preview, prefs and hook probe remain available.";
+"Emoji/system-critical fonts are protected and cannot be overwritten." = "Emoji/system-critical fonts are protected and cannot be overwritten.";
+"Emoji/system-critical font overwrite is disabled for stability (keyboard/emoji crashes)." = "Emoji/system-critical font overwrite is disabled for stability (keyboard/emoji crashes).";
+"Only .ttf, .otf or .ttc font files are supported." = "Only .ttf, .otf or .ttc font files are supported.";
+"The font file is empty or unreadable." = "The font file is empty or unreadable.";
+"The file is not a valid TrueType/OpenType font." = "The file is not a valid TrueType/OpenType font.";
+"CoreText could not read a font face from this file." = "CoreText could not read a font face from this file.";
+"Could not read the selected font file." = "Could not read the selected font file.";
+"Could not read the current system font." = "Could not read the current system font.";
+"Could not back up the original font." = "Could not back up the original font.";
+"Font verification failed; original restored." = "Font verification failed; original restored.";
+"Font applied. Respring to see the change." = "Font applied. Respring to see the change.";
+"No original backup for this target." = "No original backup for this target.";
+"This exploit supports iOS 27.0–27.2.1 with a signed profile. Refresh the profile cache or use a supported build." = "This exploit supports iOS 27.0–27.2.1 with a signed profile. Refresh the profile cache or use a supported build.";
+"Unsupported device or iOS build (%@ / %@): no signed profile available." = "Unsupported device or iOS build (%@ / %@): no signed profile available.";
+"Restore Original Font" = "Restore Original Font";
+"Emoji font overwrite refused for safety" = "Emoji font overwrite refused for safety";
+"Fetch Signed Profile" = "Fetch Signed Profile";
+"Fetching Signed Profile..." = "Fetching Signed Profile...";

@@ -40,6 +40,7 @@ struct SettingsView: View {
     @State private var importingkcache: Bool = false
     @State private var showkcachetips: Bool = false
     @State private var stashingKRWNow: Bool = false
+    @State private var refreshingProfile: Bool = false
     
     @AppStorage("logsdisplaymode") private var selectedlogdisplaymode: logsdisplaymode = .toolbar
     @AppStorage("loggerNoBS") private var loggerNoBS: Bool = true
@@ -57,6 +58,30 @@ struct SettingsView: View {
                 Section(header: HeaderLabel(text: "About", icon: "info.circle")) {
                     AppInfoCell()
                     NavigationLink("Credits", destination: CreditsView())
+                }
+
+                Section(header: HeaderLabel(text: "Profile", icon: "arrow.triangle.2.circlepath")) {
+                    Button {
+                        guard !refreshingProfile else { return }
+                        refreshingProfile = true
+                        RemoteProfileUpdater.shared.refreshProfile { ok, status in
+                            DispatchQueue.main.async {
+                                refreshingProfile = false
+                                Alertinator.shared.alert(
+                                    title: ok ? "Profile refreshed" : "Profile refresh failed",
+                                    body: "status=\(status)",
+                                    showCancel: false
+                                ) {}
+                            }
+                        }
+                    } label: {
+                        HStack {
+                            Text("Refresh profile")
+                            Spacer()
+                            if refreshingProfile { ProgressView() }
+                        }
+                    }
+                    .disabled(refreshingProfile)
                 }
                 
                 Section(header: HeaderLabel(text: "Exploit", icon: "ant")) {

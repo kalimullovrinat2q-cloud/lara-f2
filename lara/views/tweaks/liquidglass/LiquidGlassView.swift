@@ -82,6 +82,7 @@ struct LiquidGlassView: View {
             let result = mgr.lara_overwritefile(target: gpCurrentPath, data: gpData)
             
             if result.ok {
+                lara_flush_cfprefsd()
                 Alertinator.shared.alert(title: "Successfully applied Liquid Glass Tweaks!", body: "Reboot your device to see any changes")
             } else {
                 throw "Overwrite failed: \(result.message)"
@@ -98,8 +99,14 @@ struct LiquidGlassView: View {
             
             if FileManager.default.fileExists(atPath: gpSavedURL.path) {
                 let restored = try NSMutableDictionary(contentsOf: gpSavedURL, error: ())
-                _ = try verifyPlist(restored, targetPath: mgCurrentPath)
+                let gpData = try verifyPlist(restored, targetPath: gpCurrentPath)
+                let result = mgr.lara_overwritefile(target: gpCurrentPath, data: gpData)
+                if !result.ok {
+                    throw "Overwrite failed: \(result.message)"
+                }
+                lara_flush_cfprefsd()
                 gpCurrentDict = restored
+                Alertinator.shared.alert(title: "Successfully reset Liquid Glass Tweaks!", body: "Reboot your device to see any changes")
             } else {
                 throw "No Global Prefs file found!"
             }
@@ -112,16 +119,15 @@ struct LiquidGlassView: View {
     private func gpKeyBinding<T: Equatable>(_ key: String, type: T.Type = Bool.self, default: T? = false, enable: T? = true) -> Binding<Bool> {
         return Binding(get: {
             _ = dumbassToggleThatMakesTheViewUpdate
-            if let value = gpCurrentDict[key] as? T?, let enable {
+            if let enable, let value = gpCurrentDict[key] as? T {
                 return value == enable
             }
             return false
         }, set: { enabled in
-            if enabled {
-                dumbassToggleThatMakesTheViewUpdate.toggle()
+            dumbassToggleThatMakesTheViewUpdate.toggle()
+            if enabled, let enable {
                 gpCurrentDict[key] = enable
             } else {
-                dumbassToggleThatMakesTheViewUpdate.toggle()
                 gpCurrentDict.removeObject(forKey: key)
             }
         })
