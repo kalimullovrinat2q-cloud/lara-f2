@@ -125,10 +125,27 @@ struct lara: App {
                     print("[slide] cache cleared")
                     fflush(stdout)
                 }
-                _ = RemoteProfileUpdater.shared.ensureProfileForStartup()
-                offsets_init()
-                mgr.profileReady = lara_profile_ready()
-                init_offsets()
+                if isAutorun {
+                    _ = RemoteProfileUpdater.shared.ensureProfileForStartup()
+                    offsets_init()
+                    mgr.profileReady = lara_profile_ready()
+                    init_offsets()
+                } else {
+                    offsets_init()
+                    mgr.profileReady = lara_profile_ready()
+                    init_offsets()
+                    DispatchQueue.global(qos: .utility).async {
+                        let ok = RemoteProfileUpdater.shared.ensureProfileForStartup()
+                        guard ok else { return }
+                        DispatchQueue.main.async {
+                            let m = laramgr.shared
+                            guard !m.dsready, !m.dsrunning else { return }
+                            offsets_init()
+                            m.profileReady = lara_profile_ready()
+                            init_offsets()
+                        }
+                    }
+                }
                 if isAutorun && CommandLine.arguments.contains("-profileindex") {
                     _ = RemoteProfileUpdater.shared.runIndexDiagnostic()
                     if CommandLine.arguments.contains("-profileindexonly") {
