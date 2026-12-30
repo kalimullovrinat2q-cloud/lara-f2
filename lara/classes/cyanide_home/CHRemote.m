@@ -15,9 +15,35 @@
 #import <stdio.h>
 
 static RemoteCall *gCHRemoteProc = nil;
+static int gCHRemotePid = 0;
+static uint64_t gCHRemoteTask = 0;
+static int gCHRemoteLastPid = 0;
+static uint64_t gCHRemoteLastTask = 0;
 static uint64_t gCHRemoteGeneration = 0;
 static pthread_mutex_t gCHRemoteLock = PTHREAD_MUTEX_INITIALIZER;
+static pthread_mutex_t gOpLock = PTHREAD_MUTEX_INITIALIZER;
+static pthread_cond_t gOpCond = PTHREAD_COND_INITIALIZER;
+static int gOpActiveCount = 0;
+static bool gOpDraining = false;
 static void (*gCHLogCallback)(const char *message) = NULL;
+static int gCHDebugCalls = 0;
+static int gCHDebugBudget = 0;
+
+void ch_remote_set_debug_calls(int on) {
+    gCHDebugCalls = on ? 1 : 0;
+    gCHDebugBudget = on ? 300 : 0;
+}
+
+static void ch_debug_call(const char *kind, const char *selName, uint64_t obj, uint64_t a0) {
+    if (!gCHDebugCalls || gCHDebugBudget <= 0) return;
+    gCHDebugBudget--;
+    char buf[220];
+    snprintf(buf, sizeof(buf), "[RC] %s %s obj=0x%llx a0=0x%llx (%d left)\n",
+             kind, selName ? selName : "?", (unsigned long long)obj,
+             (unsigned long long)a0, gCHDebugBudget);
+    fputs(buf, stdout);
+    fflush(stdout);
+}
 
 void ch_set_log_callback(void (*cb)(const char *message)) {
     gCHLogCallback = cb;
@@ -38,23 +64,60 @@ void ch_logf(const char *fmt, ...) {
 }
 
 void ch_remote_set_session(RemoteCall *proc) {
+    int pid = proc ? (int)proc.pid : 0;
+    uint64_t task = proc ? proc.taskAddr : 0;
     pthread_mutex_lock(&gCHRemoteLock);
+    // Rebinding the identical session must be idempotent so caches, retained
+    // invocations, keep ring and scratch buffer are not leaked on every action.
+    if (gCHRemoteProc == proc && gCHRemotePid == pid && gCHRemoteTask == task) {
+        pthread_mutex_unlock(&gCHRemoteLock);
+        return;
+    }
+    if (!proc) {
+        // Detach the destroyed/lifecycle session but keep the last target
+        // identity + generation: if the same SpringBoard process comes back
+        // (background/foreground), its retained invocation cache and scratch
+        // memory are still valid in that process and can be reused. A new
+        // SpringBoard (respring) changes pid/task and gets a new generation.
+        gCHRemoteProc = nil;
+        gCHRemotePid = 0;
+        gCHRemoteTask = 0;
+        pthread_mutex_unlock(&gCHRemoteLock);
+        return;
+    }
+    bool sameTarget = (pid > 0 && task != 0 &&
+                       pid == gCHRemoteLastPid && task == gCHRemoteLastTask);
+    if (!sameTarget) gCHRemoteGeneration++;
+    gCHRemoteLastPid = pid;
+    gCHRemoteLastTask = task;
     gCHRemoteProc = proc;
-    gCHRemoteGeneration++;
+    gCHRemotePid = pid;
+    gCHRemoteTask = task;
     pthread_mutex_unlock(&gCHRemoteLock);
 }
 
 RemoteCall *ch_remote_get_session(void) {
-    return gCHRemoteProc;
+    pthread_mutex_lock(&gCHRemoteLock);
+    RemoteCall *p = gCHRemoteProc;
+    pthread_mutex_unlock(&gCHRemoteLock);
+    return p;
+}
+
+bool ch_remote_session_is_broken(void) {
+    RemoteCall *p = ch_remote_get_session();
+    return p ? (p.isBroken != NO) : false;
 }
 
 int remote_call_current_pid(void) {
-    RemoteCall *p = gCHRemoteProc;
+    RemoteCall *p = ch_remote_get_session();
     return p ? (int)p.pid : 0;
 }
 
 uint64_t remote_call_current_process_generation(void) {
-    return gCHRemoteGeneration;
+    pthread_mutex_lock(&gCHRemoteLock);
+    uint64_t gen = gCHRemoteGeneration;
+    pthread_mutex_unlock(&gCHRemoteLock);
+    return gen;
 }
 
 bool remote_call_uses_vphone_bridge(void) {
@@ -62,34 +125,34 @@ bool remote_call_uses_vphone_bridge(void) {
 }
 
 bool ch_remote_read(uint64_t src, void *dst, uint64_t size) {
-    RemoteCall *p = gCHRemoteProc;
-    if (!p || !dst) return false;
+    RemoteCall *p = ch_remote_get_session();
+    if (!p || !dst || p.isBroken) return false;
     return [p remoteRead:src to:dst size:size];
 }
 
 uint64_t ch_remote_read64(uint64_t src) {
-    RemoteCall *p = gCHRemoteProc;
-    if (!p) return 0;
+    RemoteCall *p = ch_remote_get_session();
+    if (!p || p.isBroken) return 0;
     uint64_t v = 0;
     if (![p remoteRead:src to:&v size:sizeof(v)]) return 0;
     return v;
 }
 
 bool ch_remote_write(uint64_t dst, const void *src, uint64_t size) {
-    RemoteCall *p = gCHRemoteProc;
-    if (!p || !src) return false;
+    RemoteCall *p = ch_remote_get_session();
+    if (!p || !src || p.isBroken) return false;
     return [p remote_write:dst from:src size:size];
 }
 
 bool ch_remote_write64(uint64_t dst, uint64_t value) {
-    RemoteCall *p = gCHRemoteProc;
-    if (!p) return false;
+    RemoteCall *p = ch_remote_get_session();
+    if (!p || p.isBroken) return false;
     return [p remote_write64:dst value:value];
 }
 
 bool ch_remote_writeStr(uint64_t dst, const char *str) {
-    RemoteCall *p = gCHRemoteProc;
-    if (!p || !str) return false;
+    RemoteCall *p = ch_remote_get_session();
+    if (!p || !str || p.isBroken) return false;
     return [p remote_write:dst string:str];
 }
 
@@ -152,6 +215,7 @@ typedef struct {
 
 static pthread_mutex_t gObjCCacheLock = PTHREAD_MUTEX_INITIALIZER;
 static pthread_mutex_t gRemoteCallLock = PTHREAD_MUTEX_INITIALIZER;
+static bool gCHQuiesced = false;
 static RemoteObjCCacheEntry gSelCache[R_OBJC_CACHE_CAP];
 static RemoteObjCCacheEntry gClassCache[R_OBJC_CACHE_CAP];
 static int gSelCacheNext = 0;
@@ -392,8 +456,14 @@ static uint64_t r_call_stable(int timeout, const char *fnName,
 {
     pthread_mutex_lock(&gRemoteCallLock);
     __atomic_fetch_add(&gRoundTripCount, 1, __ATOMIC_RELAXED);
-    RemoteCall *proc = gCHRemoteProc;
-    if (!proc || !fnName) {
+    RemoteCall *proc = ch_remote_get_session();
+    if (!proc || !fnName || gCHQuiesced) {
+        t_r_last_ok = false;
+        pthread_mutex_unlock(&gRemoteCallLock);
+        return 0;
+    }
+    if (proc.isBroken) {
+        // Preserve the first failure reason recorded in proc.lastError.
         t_r_last_ok = false;
         pthread_mutex_unlock(&gRemoteCallLock);
         return 0;
@@ -411,7 +481,118 @@ static uint64_t r_call_stable(int timeout, const char *fnName,
                                                   functionPointer:fnPtr
                                                              args:args
                                                          argCount:8];
-    t_r_last_ok = (proc.lastError == nil);
+    t_r_last_ok = (proc.lastError == nil && !proc.isBroken);
+    pthread_mutex_unlock(&gRemoteCallLock);
+    return ret;
+}
+
+// Whole-operation admission/drain gate. Lock order: gOpLock -> gRemoteCallLock
+// -> gCHRemoteLock. Lifecycle teardown/suspend calls ch_remote_begin_drain()
+// immediately on the main thread, then ch_remote_wait_drain()/quiesce(true) on
+// cleanupQueue so teardown waits for the entire operation (not just one RPC).
+bool ch_remote_begin_operation(void)
+{
+    pthread_mutex_lock(&gOpLock);
+    bool admitted = (!gOpDraining && !__atomic_load_n(&gCHQuiesced, __ATOMIC_ACQUIRE));
+    if (admitted) gOpActiveCount++;
+    pthread_mutex_unlock(&gOpLock);
+    return admitted;
+}
+
+void ch_remote_end_operation(void)
+{
+    pthread_mutex_lock(&gOpLock);
+    if (gOpActiveCount > 0) {
+        gOpActiveCount--;
+        if (gOpActiveCount == 0) pthread_cond_broadcast(&gOpCond);
+    }
+    pthread_mutex_unlock(&gOpLock);
+}
+
+void ch_remote_begin_drain(void)
+{
+    pthread_mutex_lock(&gOpLock);
+    gOpDraining = true;
+    pthread_mutex_unlock(&gOpLock);
+}
+
+void ch_remote_wait_drain(void)
+{
+    pthread_mutex_lock(&gOpLock);
+    gOpDraining = true;
+    while (gOpActiveCount > 0) {
+        pthread_cond_wait(&gOpCond, &gOpLock);
+    }
+    pthread_mutex_unlock(&gOpLock);
+}
+
+// Wait for any in-flight whole operation and remote call, then stop accepting
+// new ones until the caller resumes.
+void ch_remote_quiesce(bool on)
+{
+    if (on) {
+        pthread_mutex_lock(&gOpLock);
+        gOpDraining = true;
+        while (gOpActiveCount > 0) {
+            pthread_cond_wait(&gOpCond, &gOpLock);
+        }
+        pthread_mutex_lock(&gRemoteCallLock);
+        __atomic_store_n(&gCHQuiesced, true, __ATOMIC_RELEASE);
+        pthread_mutex_unlock(&gRemoteCallLock);
+        pthread_mutex_unlock(&gOpLock);
+    } else {
+        pthread_mutex_lock(&gOpLock);
+        pthread_mutex_lock(&gRemoteCallLock);
+        __atomic_store_n(&gCHQuiesced, false, __ATOMIC_RELEASE);
+        pthread_mutex_unlock(&gRemoteCallLock);
+        gOpDraining = false;
+        pthread_cond_broadcast(&gOpCond);
+        pthread_mutex_unlock(&gOpLock);
+    }
+}
+
+// Re-enable RPCs after a newly-created session binds. Unlike quiesce(false)
+// this never clears the lifecycle drain flag: creating a RemoteCall inside an
+// admitted operation must not reopen admission while teardown is draining.
+void ch_remote_clear_quiesced(void)
+{
+    pthread_mutex_lock(&gOpLock);
+    pthread_mutex_lock(&gRemoteCallLock);
+    __atomic_store_n(&gCHQuiesced, false, __ATOMIC_RELEASE);
+    pthread_mutex_unlock(&gRemoteCallLock);
+    pthread_mutex_unlock(&gOpLock);
+}
+
+bool ch_remote_is_quiesced(void)
+{
+    return __atomic_load_n(&gCHQuiesced, __ATOMIC_ACQUIRE);
+}
+
+uint64_t ch_r_call_addr(int timeout, uint64_t pcAddr, const char *fnName,
+                        uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3,
+                        uint64_t a4, uint64_t a5, uint64_t a6, uint64_t a7)
+{
+    pthread_mutex_lock(&gRemoteCallLock);
+    __atomic_fetch_add(&gRoundTripCount, 1, __ATOMIC_RELAXED);
+    RemoteCall *proc = ch_remote_get_session();
+    if (!proc || !pcAddr || gCHQuiesced) {
+        t_r_last_ok = false;
+        pthread_mutex_unlock(&gRemoteCallLock);
+        return 0;
+    }
+    if (proc.isBroken) {
+        t_r_last_ok = false;
+        pthread_mutex_unlock(&gRemoteCallLock);
+        return 0;
+    }
+    uint64_t args[8] = { a0, a1, a2, a3, a4, a5, a6, a7 };
+    proc.lastError = nil;
+    uint64_t ret = (uint64_t)[proc doRemoteCallStableWithTimeout:timeout
+                                                     functionName:(char *)(fnName ?: "rc")
+                                                  functionPointer:(void *)(uintptr_t)pcAddr
+                                                             args:args
+                                                         argCount:8];
+    t_r_last_ok = (proc.lastError == nil && !proc.isBroken);
     pthread_mutex_unlock(&gRemoteCallLock);
     return ret;
 }
@@ -457,7 +638,7 @@ uint64_t r_sel(const char *name)
     int pid = remote_call_current_pid();
     uint64_t gen = remote_call_current_process_generation();
     uint64_t cached = r_cache_lookup(gSelCache, pid, gen, name);
-    if (cached) return cached;
+    if (cached) { t_r_last_ok = true; return cached; }
 
     uint64_t s = r_alloc_str(name);
     if (!s) return 0;
@@ -472,7 +653,7 @@ uint64_t r_class(const char *name)
     int pid = remote_call_current_pid();
     uint64_t gen = remote_call_current_process_generation();
     uint64_t cached = r_cache_lookup(gClassCache, pid, gen, name);
-    if (cached) return cached;
+    if (cached) { t_r_last_ok = true; return cached; }
 
     uint64_t s = r_alloc_str(name);
     if (!s) return 0;
@@ -539,6 +720,7 @@ uint64_t r_msg2(uint64_t obj, const char *selName,
                 uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3)
 {
     if (!obj || !selName) return 0;
+    ch_debug_call("msg", selName, obj, a0);
     uint64_t sel = r_sel(selName);
     if (!sel) return 0;
     r_settle_for(selName);
@@ -990,6 +1172,7 @@ uint64_t r_msg2_main(uint64_t obj, const char *selName,
                      uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3)
 {
     if (!obj || !selName) { t_r_main_ok = false; return 0; }
+    ch_debug_call("main", selName, obj, a0);
     uint64_t sel = r_sel(selName);
     if (!sel) { t_r_main_ok = false; return 0; }
     r_settle_for(selName);
@@ -1109,6 +1292,7 @@ uint64_t r_msg2_main_raw(uint64_t obj, const char *selName,
                          const void *a3, size_t a3Size)
 {
     if (!obj || !selName) { t_r_main_ok = false; return 0; }
+    ch_debug_call("main_raw", selName, obj, a0Size);
     uint64_t sel = r_sel(selName);
     if (!sel) { t_r_main_ok = false; return 0; }
     r_settle_for(selName);

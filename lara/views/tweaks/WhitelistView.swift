@@ -6,7 +6,6 @@
 //
 
 import SwiftUI
-import Darwin
 
 struct WhitelistView: View {
     @ObservedObject private var mgr = laramgr.shared
@@ -151,29 +150,8 @@ struct WhitelistView: View {
     }
 
     private func sbxwrite(path: String, data: Data) -> String {
-        let fd = open(path, O_WRONLY | O_CREAT | O_TRUNC, 0o644)
-        if fd == -1 {
-            return vfsfallback(path: path, data: data, reason: "open failed: errno=\(errno) \(String(cString: strerror(errno)))")
-        }
-        defer { close(fd) }
-
-        let result = data.withUnsafeBytes { ptr in
-            write(fd, ptr.baseAddress, ptr.count)
-        }
-
-        if result == -1 {
-            return vfsfallback(path: path, data: data, reason: "write failed: errno=\(errno) \(String(cString: strerror(errno)))")
-        }
-
-        return "ok (\(result) bytes)"
-    }
-
-    private func vfsfallback(path: String, data: Data, reason: String) -> String {
-        guard mgr.vfsready else {
-            return reason + " | vfs not ready"
-        }
-        let ok = mgr.vfsoverwritewithdata(target: path, data: data)
-        return ok ? "ok (vfs overwrite)" : reason + " | vfs overwrite failed"
+        let result = mgr.lara_overwritefile(target: path, data: data, fallback_vfs: true)
+        return result.message
     }
 
     private func render(data: Data) -> String {

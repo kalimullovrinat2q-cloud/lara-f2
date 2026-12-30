@@ -10,10 +10,8 @@ import UniformTypeIdentifiers
 
 struct ContentView: View {
     @EnvironmentObject private var mgr: laramgr
-    @ObservedObject private var logger = globallogger
     @AppStorage("selectedMethod") private var selectedmethod: method = .hybrid
     @AppStorage("logsdisplaymode") private var selectedlogsdisplaymode: logsdisplaymode = .toolbar
-    @AppStorage("loggerNoBS") private var loggernobs: Bool = true
     
     @State private var showSettings: Bool = false
     @State private var dlingkcache: Bool = false
@@ -31,7 +29,7 @@ struct ContentView: View {
                 RCSection
                 ActionsSection
                 DebugSection
-                InlineLogsSection
+                InlineLogsView()
             }
             .navigationTitle("lara")
             .toolbar {
@@ -147,6 +145,15 @@ struct ContentView: View {
                     .foregroundColor(mgr.dsfailed ? .red : .secondary)
             }
             
+            if mgr.mteSafeMode && mgr.dsready {
+                Text(L("MTE hardware detected: socket-carrier-only mode; ANE DMA disabled."))
+                    .font(.caption2)
+                    .foregroundColor(.orange)
+            } else if mgr.mteDegradedMode && mgr.dsready {
+                Text(L("MTE hardware: socket carrier unavailable; ANE fallback active (may be unstable)."))
+                    .font(.caption2)
+                    .foregroundColor(.orange)
+            }
             if !mgr.hasOffsets {
                 Button {
                     guard !dlingkcache else { return }
@@ -201,6 +208,31 @@ struct ContentView: View {
                             }
                         })
                         .disabled(!mgr.hasOffsets || !mgr.dsready || mgr.vfsrunning || mgr.sbxrunning || (mgr.vfsready && mgr.sbxready))
+                    }
+                    // VFS-only path for A19 MTE devices / Font Overwrite:
+                    // separate row so the two buttons never render as one
+                    // combined "Initialize System Font Overwrite" label.
+                    LabeledContent(content: {
+                        if mgr.vfsready {
+                            Image(systemName: "checkmark.circle")
+                        } else if mgr.vfsrunning {
+                            HStack {
+                                Text("Running...")
+                                ProgressView()
+                            }
+                        } else if mgr.vfsattempted && mgr.vfsfailed {
+                            Image(systemName: "xmark.circle")
+                        }
+                    }) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Button(L("Font Overwrite")) {
+                                mgr.vfsinit()
+                            }
+                            .disabled(!mgr.hasOffsets || !mgr.dsready || mgr.vfsrunning || mgr.sbxrunning || mgr.vfsready)
+                            Text(L("VFS only (skips sandbox escape)"))
+                                .font(.caption2)
+                                .foregroundColor(.secondary)
+                        }
                     }
                 }
                 
@@ -262,17 +294,22 @@ struct ContentView: View {
                 // init remotecall
                 LabeledContent(content: {
                     if mgr.rcready {
-                        Image(systemName: "checkmark.circle")
-                    } else if mgr.rcrunning {
+                        if mgr.sbProc?.isBroken == true {
+                            Image(systemName: "exclamationmark.triangle.fill")
+                                .foregroundColor(.orange)
+                        } else {
+                            Image(systemName: "checkmark.circle")
+                        }
+                    } else if mgr.sceneTransitioning || mgr.rcrunning {
                         HStack {
-                            Text("Running...")
+                            Text(mgr.sceneTransitioning ? "Resuming…" : "Running...")
                             ProgressView()
                         }
                     } else if mgr.rcfailed {
                         Image(systemName: "xmark.circle")
                     }
                 }) {
-                    Button("Initalize RemoteCall", action: {
+                    Button("Initialize RemoteCall", action: {
                         mgr.rcinit(process: "SpringBoard", migbypass: false) { success in
                             if success {
                                 mgr.logmsg("rc init succeeded!")
@@ -284,7 +321,7 @@ struct ContentView: View {
                             }
                         }
                     })
-                    .disabled(!mgr.dsready || isdebugged() || mgr.rcrunning || mgr.rcready)
+                    .disabled(!mgr.dsready || mgr.sceneTransitioning || isdebugged() || mgr.rcrunning || mgr.rcready)
                 }
                 
                 // destroy remotecall
@@ -300,6 +337,11 @@ struct ContentView: View {
                     if let error = mgr.rcLastError ?? mgr.sbProc?.lastError {
                         Text(LF("Error: %@", String(describing: error)))
                             .foregroundColor(.red)
+                    }
+                    if mgr.sbProc?.isBroken == true {
+                        Text("This RemoteCall session is faulted and cannot be reused. Tap Respring, then Initialize RemoteCall again.")
+                            .foregroundColor(.orange)
+                            .fontWeight(.semibold)
                     }
                     if RemoteCall.isLiveContainerRuntime() && !RemoteCall.isLiveProcessRuntime() {
                         Text("RemoteCall needs a PAC-enabled LiveContainer launch context. The main exploit may still work when RemoteCall is unavailable.")
@@ -362,8 +404,16 @@ struct ContentView: View {
         }
     }
 
-    @ViewBuilder
-    private var InlineLogsSection: some View {
+}
+
+// Separate observer so a new stdout line invalidates only the log section,
+// not the whole Applying screen (and the other tab's retained views).
+private struct InlineLogsView: View {
+    @ObservedObject private var logger = globallogger
+    @AppStorage("logsdisplaymode") private var selectedlogsdisplaymode: logsdisplaymode = .toolbar
+    @AppStorage("loggerNoBS") private var loggernobs: Bool = true
+
+    var body: some View {
         if selectedlogsdisplaymode == .content {
             Section {
                 ScrollView {
@@ -391,12 +441,12 @@ struct ContentView: View {
                     }
                 }
                 .frame(height: 250)
-                
+
                 Button("Copy All") {
                     UIPasteboard.general.string = logger.logs.joined(separator: "\n\n")
                     UIImpactFeedbackGenerator(style: .medium).impactOccurred()
                 }
-                
+
                 Button("Clear") {
                     logger.clear()
                 }

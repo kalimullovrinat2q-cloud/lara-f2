@@ -12,13 +12,10 @@ import UniformTypeIdentifiers
 import Compression
 import Combine
 
-private let passcodeThemeStorageRoot = URL(
-    fileURLWithPath: "/var/mobile/.DO-NOT-DELETE-lara/PasscodeThemes",
-    isDirectory: true
-)
-
-private let passcodeBackupDir = passcodeThemeStorageRoot
-    .appendingPathComponent("Originals", isDirectory: true)
+private let passcodeBackupDir: URL = {
+    let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first!
+    return docs.appendingPathComponent("PasscodeBackups", isDirectory: true)
+}()
 
 struct PasscodeKey: Identifiable {
     let id: String
@@ -37,8 +34,8 @@ final class PasscodeThemeManager: ObservableObject {
 
     private let fm = FileManager.default
 
-    func createDirectoriesIfNeeded() {
-        try? fm.createDirectory(
+    func createDirectoriesIfNeeded() throws {
+        try fm.createDirectory(
             at: passcodeBackupDir,
             withIntermediateDirectories: true,
             attributes: nil
@@ -46,14 +43,23 @@ final class PasscodeThemeManager: ObservableObject {
     }
 
     func backupIfNeeded(targetPath: String) {
-        createDirectoriesIfNeeded()
+        do {
+            try createDirectoriesIfNeeded()
+        } catch {
+            print("[passcode] backup dir creation failed: \(error)")
+            return
+        }
         let targetURL = URL(fileURLWithPath: targetPath)
         let backupURL = backupURLFor(targetPath: targetPath)
 
         guard fm.fileExists(atPath: targetPath) else { return }
-        
+
         if !fm.fileExists(atPath: backupURL.path) {
-            try? fm.copyItem(at: targetURL, to: backupURL)
+            do {
+                try fm.copyItem(at: targetURL, to: backupURL)
+            } catch {
+                print("[passcode] backup copy failed for \(targetPath): \(error)")
+            }
         }
     }
 

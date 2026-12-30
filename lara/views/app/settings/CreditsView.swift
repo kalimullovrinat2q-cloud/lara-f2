@@ -104,7 +104,7 @@ struct CreditsView: View {
                 LinkCreditCell(name: "Lua", description: "Lua 5.5.1 embedded runtime (MIT)", url: "https://www.lua.org") {
                     LinkCreditIcon(url: "https://github.com/lua.png")
                 }
-                LinkCreditCell(name: "0xjohnny", description: "Terminus ANE exploit (Fluidity lineage)", url: "https://github.com/0xjohnny") {
+                LinkCreditCell(name: "0xjohnny", description: "Terminus (Revealer team) ANE exploit and carriers — GPL-3.0", url: "https://github.com/0xjohnny") {
                     LinkCreditIcon(url: "https://github.com/0xjohnny.png")
                 }
                 LinkCreditCell(name: "ecc521", description: "Terminus freed-page KASLR slide resolver", url: "https://github.com/ecc521") {
@@ -129,7 +129,7 @@ struct CreditsView: View {
                     LinkCreditIcon(url: "https://github.com/Siguza.png")
                 }
                 Section(header: HeaderLabel(text: "License notices", icon: "doc.text")) {
-                    Text("lara-f2 is distributed under GNU AGPL-3.0. Ported Cyanide feature logic/UI is AGPL-3.0 (kolbicz/Cyanide). Ported Fluidity animation-speed logic/UI is GPL-3.0 (RomashkaTea/Fluidity), based on Terminus (0xjohnny, ecc521, forcequit, htrowii, weezerOSINT, Zword, Alfie CG, opa334, wh1te4ever, Siguza as applicable). Cylinder-Reborn and original Cylinder logic, bundled Lua effect scripts, and UI are MIT (Copyright (c) 2014 Reed Weichler; Copyright (c) 2021-2026 Ryan Nair), with script credits to Beta382, JGTweaks, KnifeOfPi, Qaanol, ViktorX11, cylgom, gertab, r_idn, rweichler and supermamon. Embedded Lua 5.5.1 is Copyright (c) 1994-2026 Lua.org, PUC-Rio, MIT. Full license texts are bundled in the app and repository (LICENSE, LICENSE_Cyanide_*.txt, LICENSE_Fluidity_GPL-3.0.txt, LICENSE_Cylinder_MIT.txt, LICENSE_Lua_MIT.txt, NOTICE_Cylinder.txt).")
+                    Text("lara-f2 is distributed under GNU AGPL-3.0. Ported Cyanide feature logic/UI is AGPL-3.0 (kolbicz/Cyanide). Ported Fluidity animation-speed logic/UI is GPL-3.0 (RomashkaTea/Fluidity), based on Terminus (0xjohnny, ecc521, forcequit, htrowii, weezerOSINT, Zword, Alfie CG, opa334, wh1te4ever, Siguza as applicable). Cylinder-Reborn and original Cylinder logic, bundled Lua effect scripts, and UI are MIT (Copyright (c) 2014 Reed Weichler; Copyright (c) 2021-2026 Ryan Nair), with script credits to Beta382, JGTweaks, KnifeOfPi, Qaanol, ViktorX11, cylgom, gertab, r_idn, rweichler and supermamon. Embedded Lua 5.5.1 is Copyright (c) 1994-2026 Lua.org, PUC-Rio, MIT. Terminus (0xjohnny and contributors) ANE transport/templates and profile-invariant work are GPL-3.0; Terminus-derived files are marked in NOTICE_Terminus.txt with the full GPL-3.0 text in LICENSE_Terminus_GPL-3.0.txt. Full license texts are bundled in the app and repository (LICENSE, LICENSE_Cyanide_*.txt, LICENSE_Fluidity_GPL-3.0.txt, LICENSE_Cylinder_MIT.txt, LICENSE_Lua_MIT.txt, NOTICE_Cylinder.txt, LICENSE_Terminus_GPL-3.0.txt, NOTICE_Terminus.txt).")
                         .font(.footnote)
                         .foregroundColor(.secondary)
                 }

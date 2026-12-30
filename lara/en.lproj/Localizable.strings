@@ -304,7 +304,7 @@
 "Get the needed hashes for Pocket Poster without the need of a PC." = "Get the needed hashes for Pocket Poster without the need of a PC.";
 "GID (e.g. 501)" = "GID (e.g. 501)";
 "Glitches" = "Glitches";
-"Go back to the homepage, click Run Exploit, and then click Initalize System." = "Go back to the homepage, click Run Exploit, and then click Initalize System.";
+"Go back to the homepage, click Run Exploit, and then click Initialize System." = "Go back to the homepage, click Run Exploit, and then click Initialize System.";
 "Go to Home" = "Go to Home";
 "Go to Root" = "Go to Root";
 "GPU Time" = "GPU Time";
@@ -349,7 +349,7 @@
 "In Tabs" = "In Tabs";
 "In Toolbar" = "In Toolbar";
 "Information" = "Information";
-"Initalize RemoteCall" = "Initalize RemoteCall";
+"Initialize RemoteCall" = "Initialize RemoteCall";
 "Initialize SBX first. This icon themer uses SBX-backed file reads and writes, then restores backups after the respring fixup." = "Initialize SBX first. This icon themer uses SBX-backed file reads and writes, then restores backups after the respring fixup.";
 "Initialize System" = "Initialize System";
 "Initialize VFS" = "Initialize VFS";
@@ -433,7 +433,7 @@
 "Metal HUD in All Apps" = "Metal HUD in All Apps";
 "MIG filter bypass" = "MIG filter bypass";
 "MobileGestalt" = "MobileGestalt";
-"MobileGestalt is not vaild! Please restart the app." = "MobileGestalt is not vaild! Please restart the app.";
+"MobileGestalt is not valid! Please restart the app." = "MobileGestalt is not valid! Please restart the app.";
 "Modifies launchd's disabled.plist via RemoteCall to prevent OTA update daemons from running. A reboot is required for changes to take effect." = "Modifies launchd's disabled.plist via RemoteCall to prevent OTA update daemons from running. A reboot is required for changes to take effect.";
 "Modify Offsets" = "Modify Offsets";
 "Modifying MobileGestalt is INCREDIBLY DANGEROUS and may lead to your device getting bricked. Do NOT touch anything in here unless you are absoluetely sure you know what you are doing!" = "Modifying MobileGestalt is INCREDIBLY DANGEROUS and may lead to your device getting bricked. Do NOT touch anything in here unless you are absoluetely sure you know what you are doing!";
@@ -768,3 +768,13 @@
 "Emoji font overwrite refused for safety" = "Emoji font overwrite refused for safety";
 "Fetch Signed Profile" = "Fetch Signed Profile";
 "Fetching Signed Profile..." = "Fetching Signed Profile...";
+"Camera Tweaks" = "Camera Tweaks";
+"Animation Tweaks" = "Animation Tweaks";
+"System Tweaks" = "System Tweaks";
+"Flag Flipper" = "Flag Flipper";
+"Tweak Loader" = "Tweak Loader";
+"VFS only (skips sandbox escape)" = "VFS only (skips sandbox escape)";
+"MTE hardware detected: socket-carrier-only mode; ANE DMA disabled." = "MTE hardware detected: socket-carrier-only mode; ANE DMA disabled.";
+"MTE hardware: socket carrier required (ANE fallback refused) — see log" = "MTE hardware: socket carrier required (ANE fallback refused) — see log";
+"MTE hardware: ANE-direct fallback active (socket carrier unavailable; sealed templates verified)." = "MTE hardware: ANE-direct fallback active (socket carrier unavailable; sealed templates verified).";
+"Profile/template invariant validation failed — see log" = "Profile/template invariant validation failed — see log";

@@ -192,7 +192,11 @@ struct FontPatcherView: View {
             }
             let res = laramgr.shared.lara_overwritefile(target: target.path, data: patched)
             var ok = res.ok
-            if ok, let check = readFile(target.path) { ok = check == patched }
+            if ok, let check = readFile(target.path) {
+                let prefixOK = check.count >= patched.count && check.prefix(patched.count) == patched
+                let tailOK = check.dropFirst(patched.count).allSatisfy { $0 == 0 }
+                ok = prefixOK && tailOK
+            }
             try? fm.removeItem(atPath: outPath)
             DispatchQueue.main.async {
                 working = false

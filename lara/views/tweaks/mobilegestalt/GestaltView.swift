@@ -34,7 +34,7 @@ struct GestaltView: View {
     
     let mgr: laramgr
     @State private var mgCurrentDict: NSMutableDictionary = NSMutableDictionary()
-    @State private var isGestaltVaild: Bool = false
+    @State private var isGestaltValid: Bool = false
     
     @State private var showgestaltwarn: Bool = false
     @State private var mgSubtype: Int = 0
@@ -412,7 +412,7 @@ struct GestaltView: View {
         }
     }
     
-    private func vaildateCacheExtra(_ dict: NSMutableDictionary) -> Bool {
+    private func validateCacheExtra(_ dict: NSMutableDictionary) -> Bool {
         guard let cacheExtra = dict["CacheExtra"] as? NSMutableDictionary else { return false }
         return !cacheExtra.allKeys.isEmpty
     }
@@ -432,7 +432,7 @@ struct GestaltView: View {
             }
             
             // then, check to make sure it's actually valid
-            if !vaildateCacheExtra(mgCurrentDict) { throw "MobileGestalt is not vaild! Please restart the app." }
+            if !validateCacheExtra(mgCurrentDict) { throw "MobileGestalt is not valid! Please restart the app." }
             
             // bro please dont bootloop
             let mgData = try verifyPlist(mgCurrentDict, targetPath: mgCurrentPath)

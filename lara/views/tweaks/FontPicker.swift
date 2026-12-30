@@ -112,9 +112,13 @@ enum FontOverwriteSafety {
         }
         let res = mgr.lara_overwritefile(target: target, data: sourceData)
         guard res.ok else { return (false, res.message) }
-        if let check = readFile(mgr, target), check != sourceData {
-            _ = mgr.lara_overwritefile(target: target, data: original)
-            return (false, L("Font verification failed; original restored."))
+        if let check = readFile(mgr, target) {
+            let prefixOK = check.count >= sourceData.count && check.prefix(sourceData.count) == sourceData
+            let tailOK = check.dropFirst(sourceData.count).allSatisfy { $0 == 0 }
+            if !(prefixOK && tailOK) {
+                _ = mgr.lara_overwritefile(target: target, data: original)
+                return (false, L("Font verification failed; original restored."))
+            }
         }
         lara_flush_font_caches()
         return (true, L("Font applied. Respring to see the change."))

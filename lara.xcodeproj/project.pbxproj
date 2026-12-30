@@ -27,6 +27,14 @@
 		15F024352FBB9510004BD090 /* podBackgroundViewDark.visualstyleset in Resources */ = {isa = PBXBuildFile; fileRef = 15F023FC2FBB9510004BD090 /* podBackgroundViewDark.visualstyleset */; };
 		9F4A1D2F3C4E567890123456 /* lara/lib/libxpf.dylib in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 9F4A1D2E3C4E567890123456 /* lara/lib/libxpf.dylib */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		9F4A1D423C4E567890123456 /* lara/lib/libgrabkernel2.dylib in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 9F4A1D413C4E567890123456 /* lara/lib/libgrabkernel2.dylib */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		7BE913662FFD4C33AC1D0005 /* libTweakCore.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 7BE913662FFD4C33AC1D0004 /* libTweakCore.a */; };
+		7BE913662FFD4C33AC1D0105 /* libTweakUI.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 7BE913662FFD4C33AC1D0104 /* libTweakUI.a */; };
+		EA15C0DE0000000000010004 /* libSnowTweak.dylib in Frameworks */ = {isa = PBXBuildFile; fileRef = EA15C0DE0000000000010003 /* libSnowTweak.dylib */; };
+		EA15C0DE0000000000010005 /* libSnowTweak.dylib in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = EA15C0DE0000000000010003 /* libSnowTweak.dylib */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		EA15C0DE0000000000020004 /* libIconBounceTweak.dylib in Frameworks */ = {isa = PBXBuildFile; fileRef = EA15C0DE0000000000020003 /* libIconBounceTweak.dylib */; };
+		EA15C0DE0000000000020005 /* libIconBounceTweak.dylib in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = EA15C0DE0000000000020003 /* libIconBounceTweak.dylib */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		EA15C0DE0000000000030004 /* libCylinderTweak.dylib in Frameworks */ = {isa = PBXBuildFile; fileRef = EA15C0DE0000000000030003 /* libCylinderTweak.dylib */; };
+		EA15C0DE0000000000030005 /* libCylinderTweak.dylib in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = EA15C0DE0000000000030003 /* libCylinderTweak.dylib */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -38,6 +46,9 @@
 			files = (
 				9F4A1D2F3C4E567890123456 /* lara/lib/libxpf.dylib in Embed Frameworks */,
 				9F4A1D423C4E567890123456 /* lara/lib/libgrabkernel2.dylib in Embed Frameworks */,
+				EA15C0DE0000000000030005 /* libCylinderTweak.dylib in Embed Frameworks */,
+				EA15C0DE0000000000020005 /* libIconBounceTweak.dylib in Embed Frameworks */,
+				EA15C0DE0000000000010005 /* libSnowTweak.dylib in Embed Frameworks */,
 			);
 			name = "Embed Frameworks";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -82,6 +93,12 @@
 		A1B2C3D4E5F60004A1B2C3D4 /* lara/kexploit/screentime.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = lara/kexploit/screentime.h; sourceTree = "<group>"; };
 		CC1C8B392F71DF9C00206982 /* lara.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = lara.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		CC6842DF2F8311C300B08EB0 /* libSystem.B.tbd */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.text-based-dylib-definition"; name = libSystem.B.tbd; path = usr/lib/libSystem.B.tbd; sourceTree = SDKROOT; };
+		7BE913662FFD4C33AC1D0004 /* libTweakCore.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = libTweakCore.a; sourceTree = BUILT_PRODUCTS_DIR; };
+		7BE913662FFD4C33AC1D0104 /* libTweakUI.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = libTweakUI.a; sourceTree = BUILT_PRODUCTS_DIR; };
+		EA15C0DE0000000000000001 /* TweakABI.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = tweaks/TweakABI.h; sourceTree = "<group>"; };
+		EA15C0DE0000000000010003 /* libSnowTweak.dylib */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.dylib"; includeInIndex = 0; path = libSnowTweak.dylib; sourceTree = BUILT_PRODUCTS_DIR; };
+		EA15C0DE0000000000020003 /* libIconBounceTweak.dylib */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.dylib"; includeInIndex = 0; path = libIconBounceTweak.dylib; sourceTree = BUILT_PRODUCTS_DIR; };
+		EA15C0DE0000000000030003 /* libCylinderTweak.dylib */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.dylib"; includeInIndex = 0; path = libCylinderTweak.dylib; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -89,6 +106,23 @@
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Info.plist,
+			);
+			target = CC1C8B382F71DF9C00206982 /* lara */;
+		};
+		7BE913662FFD4C33AC1D0003 /* Resources for lara */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Resources/Catalog.json,
+				Resources/Classic.plist,
+				Resources/Ink.json,
+			);
+			target = CC1C8B382F71DF9C00206982 /* lara */;
+		};
+		7BE913662FFD4C33AC1D0103 /* Resources for lara */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Resources/solarium_dark.jpg,
+				Resources/solarium_light.jpg,
 			);
 			target = CC1C8B382F71DF9C00206982 /* lara */;
 		};
@@ -103,6 +137,37 @@
 			path = lara;
 			sourceTree = "<group>";
 		};
+		7BE913662FFD4C33AC1D0002 /* TweakCore */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				7BE913662FFD4C33AC1D0003 /* Resources for lara */,
+			);
+			path = TweakLoader/Sources/TweakCore;
+			sourceTree = "<group>";
+		};
+		7BE913662FFD4C33AC1D0102 /* TweakUI */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				7BE913662FFD4C33AC1D0103 /* Resources for lara */,
+			);
+			path = TweakLoader/Sources/TweakUI;
+			sourceTree = "<group>";
+		};
+		EA15C0DE0000000000010002 /* Snow */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = tweaks/Snow;
+			sourceTree = "<group>";
+		};
+		EA15C0DE0000000000020002 /* IconBounce */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = tweaks/IconBounce;
+			sourceTree = "<group>";
+		};
+		EA15C0DE0000000000030002 /* Cylinder */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = tweaks/Cylinder;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -110,6 +175,11 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				7BE913662FFD4C33AC1D0105 /* libTweakUI.a in Frameworks */,
+				EA15C0DE0000000000030004 /* libCylinderTweak.dylib in Frameworks */,
+				EA15C0DE0000000000020004 /* libIconBounceTweak.dylib in Frameworks */,
+				EA15C0DE0000000000010004 /* libSnowTweak.dylib in Frameworks */,
+				7BE913662FFD4C33AC1D0005 /* libTweakCore.a in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -218,7 +288,13 @@
 			children = (
 				15F0240B2FBB9510004BD090 /* OverwriteFiles */,
 				CC1C8B3B2F71DF9C00206982 /* lara */,
+				7BE913662FFD4C33AC1D0002 /* TweakCore */,
+				7BE913662FFD4C33AC1D0102 /* TweakUI */,
 				CC1C8B3A2F71DF9C00206982 /* Products */,
+				EA15C0DE0000000000000001 /* TweakABI.h */,
+				EA15C0DE0000000000030002 /* Cylinder */,
+				EA15C0DE0000000000020002 /* IconBounce */,
+				EA15C0DE0000000000010002 /* Snow */,
 				CC1C8B822F72C8E000206982 /* Recovered References */,
 				CC6842DE2F8311C300B08EB0 /* Frameworks */,
 			);
@@ -227,6 +303,11 @@
 		CC1C8B3A2F71DF9C00206982 /* Products */ = {
 			isa = PBXGroup;
 			children = (
+				7BE913662FFD4C33AC1D0004 /* libTweakCore.a */,
+				7BE913662FFD4C33AC1D0104 /* libTweakUI.a */,
+				EA15C0DE0000000000030003 /* libCylinderTweak.dylib */,
+				EA15C0DE0000000000020003 /* libIconBounceTweak.dylib */,
+				EA15C0DE0000000000010003 /* libSnowTweak.dylib */,
 				CC1C8B392F71DF9C00206982 /* lara.app */,
 			);
 			name = Products;
@@ -271,6 +352,11 @@
 			buildRules = (
 			);
 			dependencies = (
+				7BE913662FFD4C33AC1D0106 /* PBXTargetDependency */,
+				EA15C0DE0000000000030006 /* PBXTargetDependency */,
+				EA15C0DE0000000000020006 /* PBXTargetDependency */,
+				EA15C0DE0000000000010006 /* PBXTargetDependency */,
+				7BE913662FFD4C33AC1D0006 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				CC1C8B3B2F71DF9C00206982 /* lara */,
@@ -281,6 +367,87 @@
 			productName = lara;
 			productReference = CC1C8B392F71DF9C00206982 /* lara.app */;
 			productType = "com.apple.product-type.application";
+		};
+		7BE913662FFD4C33AC1D0001 /* TweakCore */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 7BE913662FFD4C33AC1D0008 /* Build configuration list for PBXNativeTarget "TweakCore" */;
+			buildPhases = (
+				7BE913662FFD4C33AC1D0007 /* Sources */,
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				7BE913662FFD4C33AC1D0002 /* TweakCore */,
+			);
+			name = TweakCore;
+			productName = TweakCore;
+			productReference = 7BE913662FFD4C33AC1D0004 /* libTweakCore.a */;
+			productType = "com.apple.product-type.library.static";
+		};
+		7BE913662FFD4C33AC1D0101 /* TweakUI */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 7BE913662FFD4C33AC1D0108 /* Build configuration list for PBXNativeTarget "TweakUI" */;
+			buildPhases = (
+				7BE913662FFD4C33AC1D0107 /* Sources */,
+			);
+			dependencies = (
+				7BE913662FFD4C33AC1D000B /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				7BE913662FFD4C33AC1D0102 /* TweakUI */,
+			);
+			name = TweakUI;
+			productName = TweakUI;
+			productReference = 7BE913662FFD4C33AC1D0104 /* libTweakUI.a */;
+			productType = "com.apple.product-type.library.static";
+		};
+		EA15C0DE0000000000010001 /* SnowTweak */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = EA15C0DE0000000000010008 /* Build configuration list for PBXNativeTarget "SnowTweak" */;
+			buildPhases = (
+				EA15C0DE0000000000010007 /* Sources */,
+			);
+			buildRules = ();
+			dependencies = ();
+			fileSystemSynchronizedGroups = (
+				EA15C0DE0000000000010002 /* Snow */,
+			);
+			name = SnowTweak;
+			productName = SnowTweak;
+			productReference = EA15C0DE0000000000010003 /* libSnowTweak.dylib */;
+			productType = "com.apple.product-type.library.dynamic";
+		};
+		EA15C0DE0000000000020001 /* IconBounceTweak */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = EA15C0DE0000000000020008 /* Build configuration list for PBXNativeTarget "IconBounceTweak" */;
+			buildPhases = (
+				EA15C0DE0000000000020007 /* Sources */,
+			);
+			buildRules = ();
+			dependencies = ();
+			fileSystemSynchronizedGroups = (
+				EA15C0DE0000000000020002 /* IconBounce */,
+			);
+			name = IconBounceTweak;
+			productName = IconBounceTweak;
+			productReference = EA15C0DE0000000000020003 /* libIconBounceTweak.dylib */;
+			productType = "com.apple.product-type.library.dynamic";
+		};
+		EA15C0DE0000000000030001 /* CylinderTweak */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = EA15C0DE0000000000030008 /* Build configuration list for PBXNativeTarget "CylinderTweak" */;
+			buildPhases = (
+				EA15C0DE0000000000030007 /* Sources */,
+			);
+			buildRules = ();
+			dependencies = ();
+			fileSystemSynchronizedGroups = (
+				EA15C0DE0000000000030002 /* Cylinder */,
+			);
+			name = CylinderTweak;
+			productName = CylinderTweak;
+			productReference = EA15C0DE0000000000030003 /* libCylinderTweak.dylib */;
+			productType = "com.apple.product-type.library.dynamic";
 		};
 /* End PBXNativeTarget section */
 
@@ -315,6 +482,11 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
+				7BE913662FFD4C33AC1D0001 /* TweakCore */,
+				7BE913662FFD4C33AC1D0101 /* TweakUI */,
+				EA15C0DE0000000000030001 /* CylinderTweak */,
+				EA15C0DE0000000000020001 /* IconBounceTweak */,
+				EA15C0DE0000000000010001 /* SnowTweak */,
 				CC1C8B382F71DF9C00206982 /* lara */,
 			);
 		};
@@ -377,7 +549,48 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		7BE913662FFD4C33AC1D0007 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7BE913662FFD4C33AC1D0107 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		EA15C0DE0000000000010007 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		EA15C0DE0000000000020007 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		EA15C0DE0000000000030007 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		7BE913662FFD4C33AC1D0006 /* PBXTargetDependency */ = {isa = PBXTargetDependency; target = 7BE913662FFD4C33AC1D0001 /* TweakCore */; };
+		7BE913662FFD4C33AC1D000B /* PBXTargetDependency */ = {isa = PBXTargetDependency; target = 7BE913662FFD4C33AC1D0001 /* TweakCore */; };
+		7BE913662FFD4C33AC1D0106 /* PBXTargetDependency */ = {isa = PBXTargetDependency; target = 7BE913662FFD4C33AC1D0101 /* TweakUI */; };
+		EA15C0DE0000000000010006 /* PBXTargetDependency */ = {isa = PBXTargetDependency; target = EA15C0DE0000000000010001 /* SnowTweak */; };
+		EA15C0DE0000000000020006 /* PBXTargetDependency */ = {isa = PBXTargetDependency; target = EA15C0DE0000000000020001 /* IconBounceTweak */; };
+		EA15C0DE0000000000030006 /* PBXTargetDependency */ = {isa = PBXTargetDependency; target = EA15C0DE0000000000030001 /* CylinderTweak */; };
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		CC1C8B422F71DF9C00206982 /* Debug */ = {
@@ -510,7 +723,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 32;
+				CURRENT_PROJECT_VERSION = 47;
 				DEVELOPMENT_TEAM = "";
 				ENABLE_PREVIEWS = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
@@ -543,7 +756,7 @@
 					"IOKit",
 					"-lcompression",
 				);
-				MARKETING_VERSION = 1.0.31;
+				MARKETING_VERSION = 1.1.3;
 				PRODUCT_BUNDLE_IDENTIFIER = com.roooot.lara;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -568,7 +781,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 32;
+				CURRENT_PROJECT_VERSION = 47;
 				DEVELOPMENT_TEAM = "";
 				ENABLE_PREVIEWS = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
@@ -601,7 +814,7 @@
 					"IOKit",
 					"-lcompression",
 				);
-				MARKETING_VERSION = 1.0.31;
+				MARKETING_VERSION = 1.1.3;
 				PRODUCT_BUNDLE_IDENTIFIER = com.roooot.lara;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -616,6 +829,106 @@
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		7BE913662FFD4C33AC1D0009 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		7BE913662FFD4C33AC1D000A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		7BE913662FFD4C33AC1D0109 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		7BE913662FFD4C33AC1D010A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		EA15C0DE0000000000010009 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				DYLIB_INSTALL_NAME_BASE = "@rpath";
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				PRODUCT_NAME = "lib$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+			};
+			name = Debug;
+		};
+		EA15C0DE000000000001000A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				DYLIB_INSTALL_NAME_BASE = "@rpath";
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				PRODUCT_NAME = "lib$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+			};
+			name = Release;
+		};
+		EA15C0DE0000000000020009 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				DYLIB_INSTALL_NAME_BASE = "@rpath";
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				PRODUCT_NAME = "lib$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+			};
+			name = Debug;
+		};
+		EA15C0DE000000000002000A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				DYLIB_INSTALL_NAME_BASE = "@rpath";
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				PRODUCT_NAME = "lib$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+			};
+			name = Release;
+		};
+		EA15C0DE0000000000030009 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				DYLIB_INSTALL_NAME_BASE = "@rpath";
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				PRODUCT_NAME = "lib$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+			};
+			name = Debug;
+		};
+		EA15C0DE000000000003000A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				DYLIB_INSTALL_NAME_BASE = "@rpath";
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				PRODUCT_NAME = "lib$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
 			};
 			name = Release;
 		};
@@ -640,7 +953,53 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
+		7BE913662FFD4C33AC1D0008 /* Build configuration list for PBXNativeTarget "TweakCore" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7BE913662FFD4C33AC1D0009 /* Debug */,
+				7BE913662FFD4C33AC1D000A /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		7BE913662FFD4C33AC1D0108 /* Build configuration list for PBXNativeTarget "TweakUI" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7BE913662FFD4C33AC1D0109 /* Debug */,
+				7BE913662FFD4C33AC1D010A /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		EA15C0DE0000000000010008 /* Build configuration list for PBXNativeTarget "SnowTweak" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				EA15C0DE0000000000010009 /* Debug */,
+				EA15C0DE000000000001000A /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		EA15C0DE0000000000020008 /* Build configuration list for PBXNativeTarget "IconBounceTweak" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				EA15C0DE0000000000020009 /* Debug */,
+				EA15C0DE000000000002000A /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		EA15C0DE0000000000030008 /* Build configuration list for PBXNativeTarget "CylinderTweak" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				EA15C0DE0000000000030009 /* Debug */,
+				EA15C0DE000000000003000A /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 /* End XCConfigurationList section */
+
 	};
 	rootObject = CC1C8B312F71DF9C00206982 /* Project object */;
 }

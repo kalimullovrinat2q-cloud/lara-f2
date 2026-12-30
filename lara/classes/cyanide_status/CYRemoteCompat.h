@@ -50,6 +50,8 @@ extern "C" {
 // ---- session / lifecycle ------------------------------------------------
 void cy_set_external_proc(RemoteCall *proc);
 void cy_clear_external_proc(void);
+void cy_clear_external_proc_preserving_theme(bool preserveTheme);
+void cy_clear_external_proc_if_matches(RemoteCall * _Nullable proc, bool preserveTheme);
 void cy_quiesce_external_proc(void);
 void cy_resume_external_proc(void);
 void cy_stop_all_status_overlays(void);

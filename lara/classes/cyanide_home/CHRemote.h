@@ -74,6 +74,15 @@ NS_ASSUME_NONNULL_BEGIN
 // (normally mgr.sbProc). Pass nil to clear.
 void ch_remote_set_session(RemoteCall * _Nullable proc);
 RemoteCall * _Nullable ch_remote_get_session(void);
+bool ch_remote_session_is_broken(void);
+bool ch_remote_begin_operation(void);
+void ch_remote_end_operation(void);
+void ch_remote_begin_drain(void);
+void ch_remote_wait_drain(void);
+void ch_remote_quiesce(bool on);
+void ch_remote_clear_quiesced(void);
+bool ch_remote_is_quiesced(void);
+void ch_remote_set_debug_calls(int on);
 #endif
 
 // Log sink: prints to stdout and forwards to a Swift-installed callback so the

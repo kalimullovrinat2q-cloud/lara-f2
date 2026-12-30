@@ -86,12 +86,13 @@ struct AppsView: View {
                     guard access(mp, F_OK) == 0 else { continue }
 
                     let testkey = "com.apple.installd.validatedByFreeProfile"
-                    
-                    let success = mgr.apfsown(path: bundlepath, uid: 501, gid: 501)
-                    if !success {
-                        mgr.logmsg("(sbx) failed to set ownership on: \(bundlepath)")
+
+                    let ownRc = mgr.apfsown(path: bundlepath, uid: 501, gid: 501)
+                    let modRc = bundlepath.withCString { apfs_mod($0, UInt16(S_IFDIR | 0o755)) }
+                    if !ownRc || modRc != 0 {
+                        mgr.logmsg("(sbx) apfs_own/apfs_mod on \(bundlepath): own=\(ownRc ? 0 : -1) mod=\(modRc)")
                     } else {
-                        mgr.logmsg("(sbx) set ownership on: \(bundlepath)")
+                        mgr.logmsg("(sbx) set ownership+mode on: \(bundlepath)")
                     }
 
                     errno = 0

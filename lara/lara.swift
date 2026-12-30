@@ -274,7 +274,7 @@ struct lara: App {
                                                             print("[lifetest] bg suspend done rcready=\(mgr.rcready) sbProc=\(mgr.sbProc != nil)")
                                                             fflush(stdout)
                                                             mgr.handleSceneBecameActive()
-                                                            DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
+                                                            DispatchQueue.main.asyncAfter(deadline: .now() + 8.0) {
                                                                 print("[lifetest] bg resume rcready=\(mgr.rcready) sbProc=\(mgr.sbProc != nil)")
                                                                 fflush(stdout)
                                                                 mgr.teardownForLifecycle(reason: "lifetest-bgstat-done", reinitAfter: false, waitSeconds: 10)

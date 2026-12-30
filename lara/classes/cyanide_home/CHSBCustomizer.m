@@ -559,6 +559,72 @@ int ch_sbcustomizer_hide_home_labels(void)
     return hide_home_icon_labels(iconCtrl);
 }
 
+static bool set_shows_labels_for_location(uint64_t provider, const char *locName, bool shows);
+
+bool ch_sbcustomizer_set_home_labels_hidden(bool hidden)
+{
+    uint64_t cls = r_class("SBIconController");
+    uint64_t iconCtrl = cls ? r_msg2(cls, "sharedInstance", 0, 0, 0, 0) : 0;
+    if (!r_is_objc_ptr(iconCtrl)) {
+        ch_logf("[SBC] labels: no SBIconController\n");
+        return false;
+    }
+    uint64_t mgr = try_msg0(iconCtrl, "iconManager");
+    bool legacy = [[NSProcessInfo processInfo] operatingSystemVersion].majorVersion < 18;
+    bool hookOK = false;
+    bool configOK = false;
+
+    if (hidden) {
+        if (legacy) {
+            hookOK = ch_sbcustomizer_swizzle_home_labels_hidden() > 0;
+        } else {
+            uint64_t provider = try_msg0(mgr, "listLayoutProvider");
+            if (provider) {
+                bool rootOK = set_shows_labels_for_location(provider, "SBIconLocationRoot", false);
+                bool folderOK = set_shows_labels_for_location(provider, "SBIconLocationFolder", false);
+                configOK = rootOK || folderOK;
+            }
+        }
+    } else {
+        if (ch_sbcustomizer_home_labels_hook_active() != 0) {
+            hookOK = ch_sbcustomizer_restore_home_labels() > 0;
+        } else {
+            hookOK = true;
+        }
+        if (!legacy) {
+            uint64_t provider = try_msg0(mgr, "listLayoutProvider");
+            if (provider) {
+                bool rootOK = set_shows_labels_for_location(provider, "SBIconLocationRoot", true);
+                bool folderOK = set_shows_labels_for_location(provider, "SBIconLocationFolder", true);
+                configOK = rootOK || folderOK;
+            }
+        }
+    }
+
+    uint64_t rootFolder = try_msg0(mgr, "rootFolderController");
+    bool viewsOK = false;
+    if (r_is_objc_ptr(rootFolder) &&
+        r_responds(rootFolder, "iconListViewCount") &&
+        r_responds(rootFolder, "iconListViewAtIndex:") &&
+        r_class("SBIconView") && r_sel("setLabelHidden:")) {
+        uint64_t pages = r_msg2_main(rootFolder, "iconListViewCount", 0, 0, 0, 0);
+        if (pages > 64) pages = 64;
+        int changed = 0;
+        int inspected = 0;
+        uint64_t inv = 0;
+        for (uint64_t p = 0; p < pages; p++) {
+            uint64_t lv = r_msg2_main(rootFolder, "iconListViewAtIndex:", p, 0, 0, 0);
+            inspected += set_icon_views_label_hidden(lv, hidden ? 1 : 0, &inv, &changed);
+        }
+        r_release(inv);
+        viewsOK = (pages > 0 && inspected > 0);
+        if (changed) ch_logf("[SBC] labels: %s %d icon view(s)\n", hidden ? "hid" : "showed", changed);
+    }
+
+    if (hidden) return legacy ? (hookOK && viewsOK) : (configOK || viewsOK);
+    return hookOK && (configOK || viewsOK);
+}
+
 // Durable iOS 17 Hide Labels: instead of chasing per-view setLabelHidden: with a
 // live loop, repoint -[SBIconView _shouldShowLabel] at -[NSObject isProxy] (which
 // returns NO) via a remote method_setImplementation. Every icon view then computes

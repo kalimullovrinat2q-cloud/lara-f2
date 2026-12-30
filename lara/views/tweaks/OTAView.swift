@@ -20,7 +20,7 @@ struct OTAView: View {
 
             Section(
                 header: HeaderLabel(text: "Actions", icon: "wrench.and.screwdriver"),
-                footer: Text("Modifies launchd's disabled.plist via RemoteCall to prevent OTA update daemons from running. A reboot is required for changes to take effect.")
+                footer: Text("Modifies launchd's disabled.plist via VFS to prevent OTA update daemons from running. A reboot is required for changes to take effect.")
             ) {
                 Button {
                     apply(disabled: true)

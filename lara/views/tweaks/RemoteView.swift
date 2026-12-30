@@ -322,6 +322,7 @@ struct RemoteView: View {
                 } label: {
                     Text("Generic Youtube Tweaks")
                 }
+                .disabled(!mgr.rcready)
             }
             
             Section {
@@ -330,6 +331,7 @@ struct RemoteView: View {
                 } label: {
                     Text("Respring")
                 }
+                .disabled(!mgr.rcready)
             } header: {
                 Text("Tools")
             }

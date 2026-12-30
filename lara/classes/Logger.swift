@@ -31,6 +31,12 @@ class Logger: ObservableObject {
     private var ogstderr: Int32 = -1
     private var logfileurl: URL?
     private var logfilehandle: FileHandle?
+    private let fileLock = NSLock()
+    // Bound the in-memory display/log text. The full history stays in lara.log.
+    private let memoryLineLimit = 4000
+    private let mergedBlockLimit = 96_000
+    private let memoryCharLimit = 1_000_000
+    private var memoryChars = 0
     private let nobullshitkey = "loggernobullshit"
     private let ignoredlogsubstrings = [
         "Faulty glyph",
@@ -93,10 +99,50 @@ class Logger: ObservableObject {
         "};",
         "NSLayoutConstraint",
         "   \"",
+        "[libkrw] kread",
+        "[libkrw] model file",
+        "[libkrw] model load",
+        "[libkrw] load ret",
+        "(rc.term) spilled frame",
+        "(rc) [iter",
+        "(rc.term) [iter",
     ]
 
     init() {
         setuplogfile()
+    }
+
+    // Call only on the main thread (inside the DispatchQueue.main.async blocks
+    // that mutate `logs`). Keeps both the entry count and merged strings bounded
+    // so long SpringBoard sessions cannot grow the in-memory log without limit.
+    private func appendLogEntry(_ message: String) {
+        logs.append(message)
+        memoryChars += message.utf8.count
+        trimMemoryLog()
+    }
+
+    private func appendMergedLogLine(_ message: String) {
+        guard let last = logs.last else {
+            appendLogEntry(message)
+            return
+        }
+        if last.utf8.count + message.utf8.count + 1 > mergedBlockLimit {
+            appendLogEntry(message)
+            return
+        }
+        logs[logs.count - 1] = last + "\n" + message
+        memoryChars += message.utf8.count + 1
+        trimMemoryLog()
+    }
+
+    private func trimMemoryLog() {
+        while logs.count > memoryLineLimit || (memoryChars > memoryCharLimit && logs.count > 1) {
+            let removed = logs.removeFirst()
+            memoryChars -= removed.utf8.count
+        }
+        if memoryChars < 0 {
+            memoryChars = logs.reduce(0) { $0 + $1.utf8.count }
+        }
     }
 
     func log(_ message: String) {
@@ -113,18 +159,22 @@ class Logger: ObservableObject {
             if message == self.lastmessage {
                 self.repeatCount += 1
                 if let lastIndex = self.logs.indices.last {
-                    self.logs[lastIndex] = "\(message) (\(self.repeatCount + 1)x)"
+                    let old = self.logs[lastIndex]
+                    let updated = "\(message) (\(self.repeatCount + 1)x)"
+                    self.logs[lastIndex] = updated
+                    self.memoryChars += updated.utf8.count - old.utf8.count
+                    self.trimMemoryLog()
                 }
             } else {
                 self.repeatCount = 0
                 if dividersEnabled {
                     if self.lastwasdivider || self.logs.isEmpty {
-                        self.logs.append(message)
+                        self.appendLogEntry(message)
                     } else {
-                        self.logs[self.logs.count - 1] += "\n" + message
+                        self.appendMergedLogLine(message)
                     }
                 } else {
-                    self.logs.append(message)
+                    self.appendLogEntry(message)
                 }
                 self.lastmessage = message
             }
@@ -156,9 +206,9 @@ class Logger: ObservableObject {
             }
             
             if self.lastwasdivider || self.logs.isEmpty {
-                self.logs.append(message)
+                self.appendLogEntry(message)
             } else {
-                self.logs[self.logs.count - 1] += "\n" + message
+                self.appendMergedLogLine(message)
             }
             
             self.lastwasdivider = false
@@ -179,12 +229,15 @@ class Logger: ObservableObject {
     func clear() {
         DispatchQueue.main.async {
             self.logs.removeAll()
+            self.memoryChars = 0
             self.lastwasdivider = false
             self.pendingdivider = false
             self.lastmessage = nil
             self.repeatCount = 0
         }
         if let url = logfileurl {
+            fileLock.lock()
+            defer { fileLock.unlock() }
             try? logfilehandle?.close()
             try? "".write(to: url, atomically: true, encoding: .utf8)
             logfilehandle = try? FileHandle(forWritingTo: url)
@@ -234,11 +287,13 @@ class Logger: ObservableObject {
         try? pipe.fileHandleForReading.close()
         stdoutpipe = nil
 
+        fileLock.lock()
         if let handle = logfilehandle {
             try? handle.synchronize()
             try? handle.close()
             logfilehandle = nil
         }
+        fileLock.unlock()
     }
 
     private func appendraw(_ chunk: String) {
@@ -248,7 +303,7 @@ class Logger: ObservableObject {
         if !lines.isEmpty {
             let filtered = lines.filter { !shouldignore($0) }
             DispatchQueue.main.async {
-                self.logs.append(contentsOf: filtered)
+                for line in filtered { self.appendLogEntry(line) }
             }
             appendtofile(filtered)
             for line in filtered {
@@ -298,13 +353,21 @@ class Logger: ObservableObject {
         let url = docs.appendingPathComponent("lara.log")
         logfileurl = url
         
-        if FileManager.default.fileExists(atPath: url.path) {
-            try? FileManager.default.removeItem(at: url)
+        // Keep previous sessions in lara.log. A SpringBoard respring or app
+        // kill used to lose the failing run's log on the next launch, which
+        // made device reports impossible to diagnose. Rotate only when large.
+        if let attrs = try? FileManager.default.attributesOfItem(atPath: url.path),
+           let size = attrs[.size] as? NSNumber, size.intValue > 4_000_000 {
+            let prev = docs.appendingPathComponent("lara-prev.log")
+            try? FileManager.default.removeItem(at: prev)
+            try? FileManager.default.moveItem(at: url, to: prev)
         }
-        
-        FileManager.default.createFile(atPath: url.path, contents: nil, attributes: [
-            FileAttributeKey.protectionKey: FileProtectionType.none
-        ])
+
+        if !FileManager.default.fileExists(atPath: url.path) {
+            FileManager.default.createFile(atPath: url.path, contents: nil, attributes: [
+                FileAttributeKey.protectionKey: FileProtectionType.none
+            ])
+        }
         
         logfilehandle = try? FileHandle(forWritingTo: url)
         try? logfilehandle?.seekToEnd()
@@ -313,6 +376,7 @@ class Logger: ObservableObject {
         formatter.dateFormat = "yyyy-MM-dd HH:mm:ss"
         let separator = "lara started: \(formatter.string(from: Date()))"
         self.logs = [separator]
+        self.memoryChars = separator.utf8.count
         self.lastwasdivider = true
         
         if let data = (separator + "\n").data(using: .utf8) {
@@ -322,6 +386,8 @@ class Logger: ObservableObject {
     }
 
     private func reopenlogfileondemand() {
+        fileLock.lock()
+        defer { fileLock.unlock() }
         if logfilehandle != nil { return }
         guard let url = logfileurl else { return }
         if !FileManager.default.fileExists(atPath: url.path) {
@@ -334,13 +400,16 @@ class Logger: ObservableObject {
     }
 
     private func appendtofile(_ lines: [String]) {
-        guard let handle = logfilehandle else { return }
         let filtered = lines.filter { !shouldignore($0) }
         guard !filtered.isEmpty else { return }
         let text = filtered.joined(separator: "\n") + "\n"
-        if let data = text.data(using: .utf8) {
-            try? handle.write(contentsOf: data)
-            try? handle.synchronize()
-        }
+        guard let data = text.data(using: .utf8) else { return }
+        // write(2) hands the bytes to the kernel immediately, so a respring or
+        // SIGKILL does not lose them. Per-line fsync on the caller (often the
+        // main thread) stalled the UI during heavy SpringBoard logging; the
+        // explicit fsync now happens only on background/stop.
+        fileLock.lock()
+        defer { fileLock.unlock() }
+        try? logfilehandle?.write(contentsOf: data)
     }
 }
